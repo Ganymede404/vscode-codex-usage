@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.5
+
+- Decode the spend-limit `unit` Codex added to `individual_limit` (live API and
+  rollout files). USD limits now show as dollars (`$8.00 / $25.00`) instead of
+  bare numbers, and credit limits are labelled as credits.
+- Show an `"unlimited"` spend limit as "No limit" instead of a meaningless
+  percentage.
+- Accept snapshots that carry only a spend limit. They were discarded as "no
+  data" when no rate-limit window or credits came with them.
+- Decode `normal_model_slug` on `additional_rate_limits` entries, which is where
+  the live API reports it.
+
 ## 0.2.4
 
 - Add `codexUsage.showRemaining` setting to show remaining usage

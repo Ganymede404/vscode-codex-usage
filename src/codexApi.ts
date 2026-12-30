@@ -208,7 +208,7 @@ function normalizeIndividualLimit(raw: any): SpendControlLimitSnapshot | null {
   if (limit === null || used === null || remaining === undefined || resetsAt === undefined) {
     return null;
   }
-  return { limit, used, remaining_percent: remaining, resets_at: resetsAt };
+  return { unit: firstString(raw.unit), limit, used, remaining_percent: remaining, resets_at: resetsAt };
 }
 
 // Some plans report additional, per-feature rate limits alongside the main
@@ -227,7 +227,10 @@ function normalizeAdditionalRateLimits(raw: unknown): AdditionalRateLimitSnapsho
     if (limitName === null) continue;
     const meteredFeature = firstString(entry.metered_feature, entry.meteredFeature) ?? "";
     const limit = normalizeNamedRateLimit(entry.rate_limit ?? entry.rateLimit ?? entry, limitName, meteredFeature);
-    if (limit) out.push(limit);
+    if (limit) {
+      limit.normal_model_slug = firstString(entry.normal_model_slug, entry.normalModelSlug);
+      out.push(limit);
+    }
   }
   return out;
 }
@@ -288,7 +291,8 @@ function normalizeRateLimits(json: any): RateLimits | null {
     spendControl?.individual_limit ?? container.individual_limit ?? container.individualLimit,
   );
 
-  if (!primary && !secondary && !credits) return null;
+  // Spend-managed accounts can report a spend limit and nothing else.
+  if (!primary && !secondary && !credits && !individualLimit) return null;
 
   const planType = firstString(
     container.plan_type,

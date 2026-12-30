@@ -26,6 +26,10 @@ export interface RateLimitResetCredits {
 // A separate spend-control limit some plans report alongside the primary/
 // secondary rate-limit windows (e.g. a workspace budget).
 export interface SpendControlLimitSnapshot {
+  // "credit" or "usd". Codex releases before December 2026 omit it; absent
+  // means workspace credits.
+  unit?: string | null;
+  // A decimal amount, or the literal "unlimited" when spend is only tracked.
   limit: string;
   used: string;
   remaining_percent: number;
@@ -38,6 +42,8 @@ export interface SpendControlLimitSnapshot {
 export interface AdditionalRateLimitSnapshot {
   limit_name: string;
   metered_feature: string;
+  // The normal model this limit is a reserve budget for, if any.
+  normal_model_slug?: string | null;
   primary?: RateLimitWindow | null;
   secondary?: RateLimitWindow | null;
 }
