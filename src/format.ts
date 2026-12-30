@@ -1,4 +1,4 @@
-import { RateLimitWindow } from "./types";
+import { RateLimitWindow, SpendControlLimitSnapshot } from "./types";
 
 let showRemaining = false;
 
@@ -82,6 +82,25 @@ export function windowLongLabel(window: RateLimitWindow, slot: WindowSlot): stri
     default:
       return "Usage limit";
   }
+}
+
+function formatSpendAmount(raw: string, unit: string): string {
+  if (unit !== "usd") return raw;
+  const value = raw.trim() === "" ? NaN : Number(raw);
+  if (!Number.isFinite(value)) return raw;
+  if (value > 0 && value < 0.01) return "<$0.01";
+  return `$${value.toFixed(2)}`;
+}
+
+export function formatIndividualLimit(limit: SpendControlLimitSnapshot | null): string | null {
+  if (!limit) return null;
+  const unit = limit.unit?.toLowerCase() || "credit";
+  // Name an unrecognised unit as-is rather than mislabel it as credits.
+  const suffix = unit === "usd" ? "" : unit === "credit" ? " credits" : ` ${unit}`;
+  const used = formatSpendAmount(limit.used, unit);
+  if (limit.limit === "unlimited") return `${used}${suffix} used · No limit`;
+  const max = formatSpendAmount(limit.limit, unit);
+  return `${used} / ${max}${suffix} (${limit.remaining_percent}% remaining)`;
 }
 
 export interface ResetDisplay {

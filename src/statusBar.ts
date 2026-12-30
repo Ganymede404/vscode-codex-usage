@@ -3,7 +3,6 @@ import {
   Snapshot,
   RateLimitWindow,
   CreditsSnapshot,
-  SpendControlLimitSnapshot,
   AdditionalRateLimitSnapshot,
   RateLimitResetCredits,
 } from "./types";
@@ -18,6 +17,7 @@ import {
   formatPercent,
   displayPercent,
   formatDuration,
+  formatIndividualLimit,
   getResetDisplay,
   windowLongLabel,
   windowShortLabel,
@@ -252,7 +252,9 @@ function formatAdditionalLimit(limit: AdditionalRateLimitSnapshot, capturedAt: D
     const resetDuration = reset ? formatDuration(reset.secondsRemaining) : "unknown";
     parts.push(`${windowShortLabel(window, slot)} ${formatPercent(window.used_percent)} · ${resetDuration}`);
   }
-  return parts.length > 0 ? parts.join(" / ") : null;
+  if (parts.length === 0) return null;
+  const reserve = limit.normal_model_slug ? ` (reserve for ${limit.normal_model_slug})` : "";
+  return `${parts.join(" / ")}${reserve}`;
 }
 
 function formatCredits(credits: CreditsSnapshot | null): string | null {
@@ -261,11 +263,6 @@ function formatCredits(credits: CreditsSnapshot | null): string | null {
   if (credits.unlimited) return `Unlimited${overage}`;
   if (!credits.has_credits) return `No credits${overage}`;
   return `${credits.balance ? `Balance: ${credits.balance}` : "Available"}${overage}`;
-}
-
-function formatIndividualLimit(limit: SpendControlLimitSnapshot | null): string | null {
-  if (!limit) return null;
-  return `${limit.used} / ${limit.limit} (${limit.remaining_percent}% remaining)`;
 }
 
 function formatResetCredits(credits: RateLimitResetCredits | null): string | null {
